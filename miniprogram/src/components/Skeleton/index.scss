@@ -1,0 +1,114 @@
+// components/Skeleton/index.scss
+
+.skeleton-container {
+    padding: 40px 24px;
+    background: #fff;
+    border-radius: 24px;
+    margin: 20px 0;
+}
+
+.skeleton-header {
+    height: 48px;
+    width: 60%;
+    border-radius: 8px;
+    margin-bottom: 32px;
+    background: #f0f0f0;
+}
+
+.skeleton-section {
+    margin-bottom: 28px;
+}
+
+.skeleton-label {
+    height: 28px;
+    width: 30%;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    background: #f0f0f0;
+}
+
+.skeleton-field {
+    height: 68px;
+    width: 100%;
+    border-radius: 16px;
+    background: #f0f0f0;
+}
+
+.skeleton-button {
+    height: 88px;
+    width: 100%;
+    border-radius: 16px;
+    margin-top: 40px;
+    background: #f0f0f0;
+}
+
+// 结果页骨架屏
+.skeleton-result {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+    .skeleton-title {
+        height: 32px;
+        width: 40%;
+        margin: 0 auto 24px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .skeleton-amount {
+        height: 96px;
+        width: 200px;
+        margin: 32px auto;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .skeleton-tips {
+        height: 120px;
+        width: 100%;
+        border-radius: 16px;
+        margin: 32px 0;
+        background: rgba(255, 255, 255, 0.2);
+    }
+}
+
+// 聊天骨架屏
+.skeleton-chat {
+    background: transparent;
+
+    .skeleton-bubble {
+        height: 80px;
+        width: 70%;
+        border-radius: 20px;
+        margin-bottom: 24px;
+        background: #f0f0f0;
+
+        &.assistant {
+            margin-right: auto;
+        }
+
+        &.user {
+            margin-left: auto;
+            background: rgba(102, 126, 234, 0.2);
+        }
+    }
+}
+
+// 闪烁动画
+.shimmer {
+    background: linear-gradient(90deg,
+            #f0f0f0 25%,
+            #e8e8e8 50%,
+            #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}

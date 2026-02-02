@@ -1,0 +1,32 @@
+[
+    {
+        "name": "稠州路营业部",
+        "address": "义乌市稠州北路XXX号",
+        "phone": "0579-XXXXXXX",
+        "worktime": "周一至周五 9:00-17:00"
+    },
+    {
+        "name": "城中路营业部",
+        "address": "义乌市城中路XXX号",
+        "phone": "0579-XXXXXXX",
+        "worktime": "周一至周五 9:00-17:00"
+    },
+    {
+        "name": "福田营业部",
+        "address": "义乌市福田街道XXX号",
+        "phone": "0579-XXXXXXX",
+        "worktime": "周一至周五 9:00-17:00"
+    },
+    {
+        "name": "北苑营业部",
+        "address": "义乌市北苑街道XXX号",
+        "phone": "0579-XXXXXXX",
+        "worktime": "周一至周五 9:00-17:00"
+    },
+    {
+        "name": "江东营业部",
+        "address": "义乌市江东街道XXX号",
+        "phone": "0579-XXXXXXX",
+        "worktime": "周一至周五 9:00-17:00"
+    }
+]

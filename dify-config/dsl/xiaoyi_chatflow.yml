@@ -1,0 +1,419 @@
+# Dify Workflow DSL - XiaoYi Provident Fund Assistant with Withdrawal Process
+
+app:
+  description: 小易公积金助手 - 完整业务流程（归集/提取/贷款/其他）
+  mode: advanced-chat
+  name: 小易助手
+  icon: '🏦'
+  icon_background: '#E0F2FE'
+
+workflow:
+  graph:
+    nodes:
+      # ========== 起始节点 ==========
+      - id: 'start'
+        data:
+          title: 'Start'
+          type: 'start'
+          variables: []
+        position:
+          x: 0
+          y: 200
+        source_handle: 'source'
+
+      # ========== 意图路由器 ==========
+      - id: 'intent-router'
+        data:
+          title: '业务分类'
+          type: 'question-classifier'
+          model:
+            provider: 'openai'
+            name: 'gpt-4o'
+            mode: 'chat'
+            completion_params:
+              temperature: 0
+          classes:
+            - id: 'collect'
+              name: '归集（缴存）询问'
+            - id: 'withdraw'
+              name: '提取业务'
+            - id: 'loan'
+              name: '贷款业务'
+            - id: 'other'
+              name: '其他问题'
+          instructions: |
+            请根据用户的询问内容,判断属于以下哪个业务类别:
+            - "归集（缴存）询问": 关于公积金缴纳、缴存基数、缴存比例等问题
+            - "提取业务": 关于提取公积金的各种场景（租房、购房、退休等）
+            - "贷款业务": 关于公积金贷款额度、贷款申请条件等问题
+            - "其他问题": 以上都不属于的问题
+        position:
+          x: 300
+          y: 200
+        source_handle: 'source'
+        target_handle: 'target'
+
+      # ========== 提取流程分支 ==========
+      # 提取理由分类器
+      - id: 'withdraw-reason-classifier'
+        data:
+          title: '提取理由分类'
+          type: 'question-classifier'
+          model:
+            provider: 'openai'
+            name: 'gpt-4o'
+            mode: 'chat'
+          classes:
+            - id: 'rental'
+              name: '租赁自住住房提取'
+            - id: 'repay-loan'
+              name: '偿还购房贷款本息'
+            - id: 'purchase-house'
+              name: '购买自住住房'
+            - id: 'build-repair'
+              name: '建造、翻建、大修自住住房'
+            - id: 'unemployed'
+              name: '解除劳动关系未就业满五年'
+            - id: 'retire'
+              name: '离休、退休'
+            - id: 'subsidy'
+              name: '享受城镇最低生活保障'
+            - id: 'emigrate'
+              name: '出境定居'
+            - id: 'death'
+              name: '死亡或被宣告死亡'
+            - id: 'disability'
+              name: '完全或部分丧失劳动能力'
+            - id: 'emergency'
+              name: '其他突发情况'
+          instructions: |
+            用户选择了"提取"业务，请帮用户明确具体的提取理由。
+            如果用户还没有明确提取理由，请先询问用户："请选择您的提取理由："，并列出所有11种选项。
+        position:
+          x: 600
+          y: 100
+        source_handle: 'source'
+        target_handle: 'target'
+
+      # 租房提取方式分类器
+      - id: 'rental-method-classifier'
+        data:
+          title: '租房提取方式'
+          type: 'question-classifier'
+          model:
+            provider: 'openai'
+            name: 'gpt-4o'
+            mode: 'chat'
+          classes:
+            - id: 'standard'
+              name: '标准限额提取'
+            - id: 'newcomer'
+              name: '新市民、青年人提取'
+            - id: 'multichild'
+              name: '多子女家庭提取'
+            - id: 'actual-rent'
+              name: '实际租金提取'
+            - id: 'direct-payment'
+              name: '租金直付'
+          instructions: |
+            用户选择了"租赁自住住房提取"，请询问用户："请选择您的提取方式："，并列出5种选项。
+        position:
+          x: 900
+          y: 50
+        source_handle: 'source'
+        target_handle: 'target'
+
+      # 知识库检索（提取政策）
+      - id: 'withdrawal-knowledge'
+        data:
+          title: '提取政策知识库'
+          type: 'knowledge-retrieval'
+          dataset_ids: []  # 用户需要上传 withdrawal_policies.md 后填写
+          retrieval_mode: 'hybrid'
+          query_variable: 'sys.query'
+        position:
+          x: 1200
+          y: 50
+        source_handle: 'source'
+        target_handle: 'target'
+
+      # 操作步骤LLM
+      - id: 'withdrawal-guide-llm'
+        data:
+          title: '提取操作指引'
+          type: 'llm'
+          model:
+            provider: 'openai'
+            name: 'gpt-4o'
+            mode: 'chat'
+          prompt_template: |
+            你是小易，公积金提取业务助手。
+            
+            根据知识库内容：
+            {{#withdrawal-knowledge.result#}}
+            
+            用户的提取理由和方式：
+            {{#sys.query#}}
+            
+            请提供：
+            1. **条件要求**（如适用）
+            2. **提取额度说明**
+            3. **详细操作步骤**
+            4. **所需材料**（如适用）
+            5. **办事网点信息**（如需要线下办理）
+            
+            如果需要线下办理，请告知用户"以下是我市公积金业务承办网点，可以打电话咨询"
+            
+            请用友好、清晰的中文回答。
+        position:
+          x: 1500
+          y: 50
+        source_handle: 'source'
+        target_handle: 'target'
+
+      # ========== 购房提取分支 ==========
+      - id: 'purchase-type-classifier'
+        data:
+          title: '购房类型分类'
+          type: 'question-classifier'
+          model:
+            provider: 'openai'
+            name: 'gpt-4o'
+            mode: 'chat'
+          classes:
+            - id: 'new-inprovince'
+              name: '购买省内新建住房'
+            - id: 'secondhand-inprovince'
+              name: '购买省内二手房'
+            - id: 'outprovince'
+              name: '购买省外自住住房'
+            - id: 'relocation'
+              name: '购买拆迁安置房'
+            - id: 'family-purchase'
+              name: '直系亲属购房'
+          instructions: |
+            用户选择了"购买自住住房"提取，请询问："请选择具体的购房类型："，并列出5种选项。
+        position:
+          x: 900
+          y: 150
+        source_handle: 'source'
+        target_handle: 'target'
+
+      # ========== 归集和其他问题（通用RAG） ==========
+      - id: 'general-knowledge'
+        data:
+          title: '通用知识库'
+          type: 'knowledge-retrieval'
+          dataset_ids: []  # 用户上传通用政策文档后填写
+          retrieval_mode: 'hybrid'
+        position:
+          x: 600
+          y: 300
+        source_handle: 'source'
+        target_handle: 'target'
+
+      - id: 'general-answer-llm'
+        data:
+          title: '通用答复'
+          type: 'llm'
+          model:
+            provider: 'openai'
+            name: 'gpt-4o'
+            mode: 'chat'
+          prompt_template: |
+            你是小易，公积金政策专家。
+            
+            知识库内容:
+            {{#general-knowledge.result#}}
+            
+            用户问题: {{#sys.query#}}
+            
+            请用简洁、专业的中文回答。
+        position:
+          x: 900
+          y: 300
+        source_handle: 'source'
+        target_handle: 'target'
+
+      # ========== 贷款业务（保留原有逻辑） ==========
+      - id: 'loan-vision-llm'
+        data:
+          title: '信息提取'
+          type: 'llm'
+          model:
+            provider: 'openai'
+            name: 'gpt-4o'
+            mode: 'chat'
+          prompt_template: |
+            请分析用户输入的文字或图片。
+            提取以下信息：
+            1. 公积金余额（数字）
+            2. 城市（字符串）
+            
+            请严格按照JSON格式输出：
+            {
+              "balance": 1234.56,
+              "city": "杭州"
+            }
+            
+            用户输入: {{#sys.query#}}
+          vision:
+            enabled: true
+        position:
+          x: 600
+          y: 450
+        source_handle: 'source'
+        target_handle: 'target'
+
+      - id: 'loan-code-node'
+        data:
+          title: '贷款计算'
+          type: 'code'
+          code_language: 'python3'
+          code: |
+            def main(balance: float, city: str) -> dict:
+                max_loan = balance * 20
+                max_loan_wan = int(max_loan / 10000)
+                
+                return {
+                    "max_loan": max_loan,
+                    "max_loan_wan": max_loan_wan,
+                    "city": city,
+                    "result_text": f"根据您的公积金余额{balance}元，在{city}市最高可贷款约{max_loan_wan}万元（{max_loan}元）"
+                }
+        position:
+          x: 900
+          y: 450
+        source_handle: 'source'
+        target_handle: 'target'
+
+      - id: 'loan-result-llm'
+        data:
+          title: '贷款结果说明'
+          type: 'llm'
+          model:
+            provider: 'openai'
+            name: 'gpt-4o'
+            mode: 'chat'
+          prompt_template: |
+            你是小易，公积金贷款计算助手。
+            
+            已为用户完成的计算结果：
+            {{#loan-code-node.result_text#}}
+            
+            请用友好、易懂的中文向用户解释这个结果，并提醒相关的贷款政策要点。
+        position:
+          x: 1200
+          y: 450
+        source_handle: 'source'
+        target_handle: 'target'
+
+      # ========== 结束节点 ==========
+      - id: 'end'
+        data:
+          title: 'End'
+          type: 'end'
+        position:
+          x: 1800
+          y: 200
+        target_handle: 'target'
+
+    # ========== 连线 ==========
+    edges:
+      # 起始 -> 意图路由
+      - source: 'start'
+        target: 'intent-router'
+
+      # 意图路由 -> 各业务入口
+      - source: 'intent-router'
+        target: 'withdraw-reason-classifier'
+        source_handle: 'withdraw'
+      
+      - source: 'intent-router'
+        target: 'loan-vision-llm'
+        source_handle: 'loan'
+      
+      - source: 'intent-router'
+        target: 'general-knowledge'
+        source_handle: 'collect'
+      
+      - source: 'intent-router'
+        target: 'general-knowledge'
+        source_handle: 'other'
+
+      # 提取流程：理由分类 -> 租房方式分类
+      - source: 'withdraw-reason-classifier'
+        target: 'rental-method-classifier'
+        source_handle: 'rental'
+      
+      # 提取流程：租房方式 -> 知识库 -> LLM
+      - source: 'rental-method-classifier'
+        target: 'withdrawal-knowledge'
+      
+      - source: 'withdrawal-knowledge'
+        target: 'withdrawal-guide-llm'
+      
+      - source: 'withdrawal-guide-llm'
+        target: 'end'
+
+      # 提取流程：购房 -> 购房分类 -> 知识库 -> LLM
+      - source: 'withdraw-reason-classifier'
+        target: 'purchase-type-classifier'
+        source_handle: 'purchase-house'
+      
+      - source: 'purchase-type-classifier'
+        target: 'withdrawal-knowledge'
+      
+      # 提取流程：其他提取理由 -> 直接查知识库
+      - source: 'withdraw-reason-classifier'
+        target: 'withdrawal-knowledge'
+        source_handle: 'repay-loan'
+      
+      - source: 'withdraw-reason-classifier'
+        target: 'withdrawal-knowledge'
+        source_handle: 'build-repair'
+      
+      - source: 'withdraw-reason-classifier'
+        target: 'withdrawal-knowledge'
+        source_handle: 'unemployed'
+      
+      - source: 'withdraw-reason-classifier'
+        target: 'withdrawal-knowledge'
+        source_handle: 'retire'
+      
+      - source: 'withdraw-reason-classifier'
+        target: 'withdrawal-knowledge'
+        source_handle: 'subsidy'
+      
+      - source: 'withdraw-reason-classifier'
+        target: 'withdrawal-knowledge'
+        source_handle: 'emigrate'
+      
+      - source: 'withdraw-reason-classifier'
+        target: 'withdrawal-knowledge'
+        source_handle: 'death'
+      
+      - source: 'withdraw-reason-classifier'
+        target: 'withdrawal-knowledge'
+        source_handle: 'disability'
+      
+      - source: 'withdraw-reason-classifier'
+        target: 'withdrawal-knowledge'
+        source_handle: 'emergency'
+
+      # 贷款流程
+      - source: 'loan-vision-llm'
+        target: 'loan-code-node'
+      
+      - source: 'loan-code-node'
+        target: 'loan-result-llm'
+      
+      - source: 'loan-result-llm'
+        target: 'end'
+
+      # 通用问答流程
+      - source: 'general-knowledge'
+        target: 'general-answer-llm'
+      
+      - source: 'general-answer-llm'
+        target: 'end'

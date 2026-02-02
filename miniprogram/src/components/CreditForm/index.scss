@@ -1,0 +1,124 @@
+.credit-form {
+    padding: 40px 24px;
+    background: linear-gradient(180deg, #e0f2fe 0%, #ffffff 100%);
+    border-radius: 24px;
+    margin: 20px 0;
+    box-shadow: 0 4px 20px rgba(79, 172, 254, 0.15);
+}
+
+.credit-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.credit-title {
+    display: block;
+    font-size: 40px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+}
+
+.credit-subtitle {
+    display: block;
+    font-size: 26px;
+    color: #6b7280;
+}
+
+.credit-fields {
+    margin-bottom: 32px;
+}
+
+.field-item {
+    margin-bottom: 32px;
+}
+
+.field-label {
+    display: block;
+    font-size: 28px;
+    color: #374151;
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+
+.field-input {
+    width: 100%;
+    padding: 20px 24px;
+    background: #fff;
+    border: 2px solid #bae6fd;
+    border-radius: 16px;
+    font-size: 28px;
+    color: #1f2937;
+    box-sizing: border-box;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+
+    &:focus {
+        border-color: #4facfe;
+        box-shadow: 0 0 0 4px rgba(79, 172, 254, 0.15);
+        outline: none;
+    }
+
+    &::placeholder {
+        color: #9ca3af;
+    }
+}
+
+.field-hint {
+    display: block;
+    font-size: 24px;
+    color: #0ea5e9;
+    padding-left: 8px;
+}
+
+.credit-actions {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.action-btn {
+    flex: 1;
+    height: 88px;
+    line-height: 88px;
+    border-radius: 16px;
+    font-size: 30px;
+    font-weight: 600;
+    border: none;
+    transition: all 0.2s ease;
+
+    &.primary {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: #fff;
+        box-shadow: 0 4px 16px rgba(79, 172, 254, 0.3);
+    }
+
+    &.secondary {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+
+    &::after {
+        border: none;
+    }
+
+    &:active {
+        transform: scale(0.98);
+    }
+}
+
+.credit-notice {
+    padding: 20px;
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%);
+    border-left: 4px solid #0ea5e9;
+    border-radius: 12px;
+}
+
+.notice-text {
+    font-size: 24px;
+    color: #075985;
+    line-height: 1.6;
+}

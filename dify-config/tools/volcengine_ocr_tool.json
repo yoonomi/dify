@@ -1,0 +1,62 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Volcengine OCR Service",
+        "description": "OCR service powered by Volcengine to extract text from images.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://host.docker.internal:3000"
+        }
+    ],
+    "paths": {
+        "/volcengine/ocr": {
+            "post": {
+                "description": "Extract text from an image file or URL.",
+                "operationId": "extractText",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "image_url": {
+                                        "type": "string",
+                                        "description": "URL of the image to process."
+                                    },
+                                    "image_base64": {
+                                        "type": "string",
+                                        "description": "Base64 encoded string of the image."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful extraction",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "text": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "description": "Structured data extracted from the image if applicable."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

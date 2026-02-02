@@ -1,0 +1,316 @@
+.chat-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: linear-gradient(180deg, #e8dff5 0%, #fce7f3 50%, #e0f2fe 100%);
+}
+
+.message-list {
+    flex: 1;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+// 欢迎区域
+.welcome-section {
+    margin-bottom: 32px;
+    padding-top: 20px;
+}
+
+.welcome-header {
+    padding: 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.greeting {
+    flex: 1;
+
+    .title {
+        display: block;
+        font-size: 52px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 12px;
+    }
+
+    .subtitle {
+        display: block;
+        font-size: 30px;
+        color: #6b7280;
+        line-height: 1.5;
+        font-weight: 400;
+    }
+}
+
+.welcome-illustration {
+    width: 180px;
+    height: 180px;
+    flex-shrink: 0;
+
+    image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+}
+
+// 四宫格导航 - 白色卡片风格
+.nav-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.nav-item {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 36px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        opacity: 0.1;
+        transition: all 0.3s ease;
+    }
+
+    &:nth-child(1)::before {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    &:nth-child(2)::before {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    &:nth-child(3)::before {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    &:nth-child(4)::before {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+
+    &:active {
+        transform: scale(0.98);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+}
+
+.nav-icon {
+    width: 72px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 18px;
+    font-size: 40px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+
+    &.icon-collect {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    &.icon-withdraw {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    &.icon-loan {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    &.icon-other {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+}
+
+.nav-text {
+    color: #1f2937;
+    font-size: 30px;
+    font-weight: 600;
+    text-align: left;
+    width: 100%;
+}
+
+.message-row {
+    display: flex;
+    margin-bottom: 24px;
+
+    &.user {
+        justify-content: flex-end;
+
+        .bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-radius: 20px 20px 4px 20px;
+            box-shadow: 0 2px 12px rgba(102, 126, 234, 0.2);
+        }
+    }
+
+    &.assistant {
+        justify-content: flex-start;
+
+        .bubble {
+            background-color: #fff;
+            color: #333;
+            border-radius: 20px 20px 20px 4px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+    }
+}
+
+.bubble {
+    padding: 20px 24px;
+    max-width: 80%;
+    font-size: 30px;
+    line-height: 1.6;
+    word-break: break-all;
+
+    &.typing {
+        padding: 16px 28px;
+        color: #9ca3af;
+    }
+}
+
+.input-area {
+    padding: 20px 24px;
+    padding-bottom: constant(safe-area-inset-bottom);
+    /* iOS 11.0 */
+    padding-bottom: env(safe-area-inset-bottom);
+    /* iOS 11.2 */
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.04);
+
+    .voice-btn {
+        width: 68px;
+        height: 68px;
+        line-height: 60px;
+        border-radius: 34px;
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        color: #fff;
+        font-size: 36px;
+        text-align: center;
+        margin-right: 16px;
+        padding: 0;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(67, 233, 123, 0.3);
+
+        &.recording {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 2px 8px rgba(240, 147, 251, 0.3);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        &::after {
+            border: none;
+        }
+
+        &:active {
+            transform: scale(0.95);
+        }
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        50% {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+    }
+
+    .plus-btn {
+        width: 68px;
+        height: 68px;
+        line-height: 60px;
+        border-radius: 34px;
+        background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+        color: #6b7280;
+        font-size: 44px;
+        text-align: center;
+        margin-right: 16px;
+        padding: 0;
+        transition: all 0.2s ease;
+
+        &::after {
+            border: none;
+        }
+
+        &:active {
+            transform: scale(0.95);
+            background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+        }
+    }
+
+    .input-box {
+        flex: 1;
+        background: #f3f4f6;
+        height: 68px;
+        border-radius: 34px;
+        padding: 0 28px;
+        font-size: 28px;
+        margin-right: 16px;
+        color: #1f2937;
+        transition: all 0.2s ease;
+
+        &:focus {
+            background: #fff;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+    }
+
+    .send-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #fff;
+        border-radius: 34px;
+        height: 68px;
+        line-height: 68px;
+        font-size: 28px;
+        font-weight: 600;
+        padding: 0 32px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        transition: all 0.2s ease;
+
+        &::after {
+            border: none;
+        }
+
+        &:active {
+            transform: scale(0.95);
+        }
+
+        &[disabled] {
+            background: linear-gradient(135deg, #d1d5db 0%, #9ca3af 100%);
+            color: #fff;
+            box-shadow: none;
+        }
+    }
+}
